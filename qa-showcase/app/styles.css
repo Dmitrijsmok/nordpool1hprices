@@ -1,0 +1,43 @@
+:root {
+  --ink: #1d2433;
+  --muted: #5b6475;
+  --line: #d9dee7;
+  --cheap: #e3f4ea;
+  --cheap-ink: #11623a;
+  --window: #1f6feb;
+  --current: #fff4d6;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+}
+body { margin: 0; background: #f6f8fb; }
+.page { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.page__header h1 { margin: 0; font-size: 1.5rem; }
+.demo-note { margin: .25rem 0 1rem; color: var(--muted); font-size: .9rem; }
+.day-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.day-nav__date { margin: 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.day-nav button, .status button {
+  min-width: 2.75rem; min-height: 2.75rem; border: 1px solid var(--line);
+  border-radius: .5rem; background: #fff; color: var(--ink); font-size: 1rem; cursor: pointer;
+}
+.day-nav button:disabled { opacity: .45; cursor: not-allowed; }
+.controls { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: 1rem 0; }
+.controls__item { display: flex; align-items: center; gap: .5rem; font-size: .95rem; }
+.controls input[type="number"] { width: 5.5rem; }
+.controls input, .controls select { font: inherit; padding: .3rem .4rem; }
+.status p { margin: 1rem 0; }
+.status__error { padding: .75rem 1rem; border-radius: .5rem; background: #fdecec; color: #8a1c1c; }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .5rem; margin: 0 0 1rem; }
+.summary div { padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .5rem; background: #fff; }
+.summary dt { color: var(--muted); font-size: .8rem; }
+.summary dd { margin: .15rem 0 0; font-variant-numeric: tabular-nums; }
+.prices { width: 100%; border-collapse: collapse; background: #fff; font-variant-numeric: tabular-nums; }
+.prices th, .prices td { padding: .4rem .75rem; border-bottom: 1px solid var(--line); text-align: left; }
+.prices td { text-align: right; }
+.prices thead th:last-child { text-align: right; }
+.prices tbody th { font-weight: 400; }
+.prices tr[data-cheap="true"] { background: var(--cheap); color: var(--cheap-ink); }
+.prices tr[data-window="true"] th { box-shadow: inset 4px 0 0 var(--window); }
+.prices tr[aria-current="time"] { background: var(--current); font-weight: 600; }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}

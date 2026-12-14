@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hourly electricity prices (demo)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page__header">
+      <h1>Hourly electricity prices</h1>
+      <p class="demo-note" data-testid="demo-note">Demo application with generated data. Not real market prices.</p>
+    </header>
+
+    <nav class="day-nav" aria-label="Day">
+      <button type="button" data-testid="prev-day" aria-label="Previous day">&larr;</button>
+      <h2 class="day-nav__date" data-testid="current-date" aria-live="polite"></h2>
+      <button type="button" data-testid="next-day" aria-label="Next day">&rarr;</button>
+    </nav>
+
+    <form class="controls" data-testid="controls" onsubmit="return false">
+      <label class="controls__item">
+        <input type="checkbox" data-testid="vat-toggle" checked>
+        Include VAT (21%)
+      </label>
+      <label class="controls__item">
+        Cheap below (EUR/kWh)
+        <input type="number" data-testid="threshold-input" min="-1" max="10" step="0.01" value="0.08">
+      </label>
+      <label class="controls__item">
+        Cheapest window
+        <select data-testid="window-select">
+          <option value="1">1 hour</option>
+          <option value="2">2 hours</option>
+          <option value="3" selected>3 hours</option>
+          <option value="4">4 hours</option>
+        </select>
+      </label>
+    </form>
+
+    <section data-testid="status" class="status" aria-live="polite">
+      <p data-testid="loading" class="status__loading" hidden>Loading prices&hellip;</p>
+      <div data-testid="error" class="status__error" role="alert" hidden>
+        <p data-testid="error-message"></p>
+        <button type="button" data-testid="retry">Try again</button>
+      </div>
+      <p data-testid="empty" class="status__empty" hidden>No prices published for this day yet.</p>
+    </section>
+
+    <section data-testid="results" class="results" hidden>
+      <dl class="summary" data-testid="summary">
+        <div><dt>Lowest</dt><dd data-testid="summary-min"></dd></div>
+        <div><dt>Highest</dt><dd data-testid="summary-max"></dd></div>
+        <div><dt>Average</dt><dd data-testid="summary-avg"></dd></div>
+        <div><dt>Cheapest window</dt><dd data-testid="summary-window"></dd></div>
+        <div><dt>Cheap hours</dt><dd data-testid="summary-cheap-count"></dd></div>
+      </dl>
+
+      <table class="prices" data-testid="price-table">
+        <caption class="visually-hidden">Price per hour, EUR/kWh</caption>
+        <thead>
+          <tr><th scope="col">Hour</th><th scope="col">EUR/kWh</th></tr>
+        </thead>
+        <tbody data-testid="price-rows"></tbody>
+      </table>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

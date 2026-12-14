@@ -1,0 +1,3 @@
+# Old Android source (commit 5fe8424): Base64 of Nord Pool's publicly documented TEST-environment
+# example client "client_auction_api:client_auction_api". Not a private credential.
+5fe84245c37051bd5de49e481af74afcefe4e81b:app/src/main/java/com/example/nordpool1hprices/api/NordpoolApi.kt:generic-api-key:24
