@@ -65,3 +65,7 @@ A simple app to view and monitor Nord Pool electricity prices. Use it to spot ch
 		</td>
 	</tr>
 </table>
+
+## QA automation showcase
+
+[`qa-showcase/`](qa-showcase/) holds a small demo web app on generated data and the same end-to-end scenarios written in both Cypress and Playwright, with CI. It is separate from the Android app.

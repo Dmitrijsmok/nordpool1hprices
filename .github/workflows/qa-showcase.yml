@@ -1,0 +1,126 @@
+name: QA showcase (Cypress + Playwright)
+
+on:
+  push:
+    branches: [master]
+    paths: ['qa-showcase/**', '.github/workflows/qa-showcase.yml']
+  pull_request:
+    paths: ['qa-showcase/**', '.github/workflows/qa-showcase.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-showcase-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: qa-showcase
+
+env:
+  GITLEAKS_VERSION: 8.30.1
+
+jobs:
+  secret-scan:
+    name: Secret scan (gitleaks, full history)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Install gitleaks (checksum verified)
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$archive" "$base/$archive"
+          curl -sSfL -o checksums.txt "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          grep " $archive\$" checksums.txt | sha256sum -c -
+          tar -xzf "$archive" gitleaks
+      - name: Scan
+        run: ./gitleaks git . --redact --verbose --exit-code 1
+
+  unit:
+    name: Typecheck + unit tests
+    runs-on: ubuntu-latest
+    env:
+      CYPRESS_INSTALL_BINARY: 0 # the Cypress binary is not needed for these checks
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: qa-showcase/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:unit
+
+  playwright:
+    name: Playwright (Chromium, Firefox, WebKit, mobile)
+    runs-on: ubuntu-latest
+    env:
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: qa-showcase/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: |
+            qa-showcase/playwright-report/
+            qa-showcase/reports/playwright/
+            qa-showcase/test-results/
+          retention-days: 14
+
+  cypress:
+    name: Cypress (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: cypress-io/github-action@v6
+        with:
+          working-directory: qa-showcase
+          runTests: false # install + cache only
+      - name: Start demo server
+        run: |
+          nohup npm start > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:4173/ > /dev/null && exit 0
+            sleep 1
+          done
+          cat server.log
+          exit 1
+      - uses: cypress-io/github-action@v6
+        with:
+          working-directory: qa-showcase
+          install: false
+          browser: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: cypress-${{ matrix.browser }}
+          path: |
+            qa-showcase/reports/cypress/
+            qa-showcase/cypress/screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
