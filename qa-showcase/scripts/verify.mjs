@@ -4,7 +4,10 @@
 //   npm run verify                         everything
 //   npm run verify -- unit contract        only these steps
 //   npm run verify -- --skip=cypress       everything except these
-//   npm run verify -- --chromium-only      Playwright functional suites on Chromium only (fast)
+//   npm run verify -- --all-browsers       Playwright on Firefox and WebKit too (CI always does this)
+//
+// Locally the functional Playwright run uses Chromium desktop + mobile only: that needs one browser
+// (`npx playwright install chromium`) and is quick. The full browser matrix runs in CI on Linux.
 //
 // Steps that need something not installed (Cypress binary, gitleaks) are SKIPPED, not failed,
 // and the table says why. Full output of every step goes to reports/verify/<step>.log.
@@ -18,9 +21,9 @@ const LOG_DIR = join(ROOT, 'reports', 'verify');
 const args = process.argv.slice(2);
 const only = args.filter((a) => !a.startsWith('--'));
 const skip = (args.find((a) => a.startsWith('--skip=')) ?? '--skip=').slice(7).split(',').filter(Boolean);
-const chromiumOnly = args.includes('--chromium-only');
+const allBrowsers = args.includes('--all-browsers');
 
-const has = (cmd, cmdArgs) => spawnSync(cmd, cmdArgs, { cwd: ROOT, shell: true, stdio: 'ignore' }).status === 0;
+const has = (command) => spawnSync(command, { cwd: ROOT, shell: true, stdio: 'ignore' }).status === 0;
 const gitRoot = () => spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: ROOT, encoding: 'utf8' }).stdout.trim();
 const visualBaseline = join(ROOT, 'playwright', 'visual', '__screenshots__', process.platform);
 
@@ -31,7 +34,10 @@ const STEPS = [
   { name: 'contract', run: () => ({ cmd: 'npm run test:contract' }) },
   {
     name: 'playwright',
-    run: () => ({ cmd: `npx playwright test${chromiumOnly ? ' --project=chromium' : ''}` }),
+    run: () => ({
+      cmd: `npx playwright test${allBrowsers ? '' : ' --project=chromium --project=mobile-chrome'}`,
+      note: allBrowsers ? '' : 'Chromium only, --all-browsers for Firefox/WebKit',
+    }),
   },
   {
     name: 'visual',
@@ -46,12 +52,12 @@ const STEPS = [
   {
     name: 'cypress',
     run: () =>
-      has('npx', ['cypress', 'verify']) ? { cmd: 'npm run test:cy' } : { skip: 'Cypress binary not installed (npx cypress install)' },
+      has('npx cypress verify') ? { cmd: 'npm run test:cy' } : { skip: 'Cypress binary not installed (npx cypress install)' },
   },
   {
     name: 'secrets',
     run: () =>
-      has('gitleaks', ['version'])
+      has('gitleaks version')
         ? { cmd: `gitleaks git "${gitRoot()}" --redact --exit-code 1` }
         : { skip: 'gitleaks not on PATH' },
   },
@@ -75,12 +81,14 @@ function runStep(name, cmd) {
 /** Pulls "N passed / N failed" style counts out of the step log, if the runner printed them. */
 function counts(logFile) {
   const text = readFileSync(logFile, 'utf8');
-  const nodeTest = [...text.matchAll(/^# (pass|fail) (\d+)/gm)];
+  const nodeTest = [...text.matchAll(/^(?:#|ℹ) (pass|fail) (\d+)/gm)]; // TAP or spec reporter
   if (nodeTest.length) return nodeTest.map((m) => `${m[2]} ${m[1] === 'pass' ? 'passed' : 'failed'}`).join(', ');
   const pw = [...text.matchAll(/^\s+(\d+) (passed|failed|flaky|skipped)\b/gm)];
   if (pw.length) return pw.map((m) => `${m[1]} ${m[2]}`).join(', ');
-  const cy = text.match(/All specs passed!.*?(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/s) ?? text.match(/(\d+) of (\d+) failed/);
-  if (cy) return cy[0].replace(/\s+/g, ' ');
+  const cyOk = text.match(/All specs passed!\s+[\d:]+\s+(\d+)/);
+  if (cyOk) return `${cyOk[1]} passed`;
+  const cyFail = text.match(/\d+ of \d+ failed/);
+  if (cyFail) return cyFail[0];
   if (/no leaks found/i.test(text)) return 'no leaks found';
   if (/leaks found: (\d+)/i.test(text)) return text.match(/leaks found: \d+/i)[0];
   return '';

@@ -80,7 +80,7 @@ npm run verify                  # everything below in one go, summary table at t
 
 npm run test:unit               # node:test
 npm run test:contract           # API contract: fixtures + server vs. JSON Schema
-npx playwright install          # once, downloads browsers
+npx playwright install chromium # once; plain `npx playwright install` adds Firefox + WebKit
 npm run test:pw                 # all Playwright projects (starts the server itself)
 npx playwright test --project=chromium
 npm run test:cy                 # Cypress headless (start-server-and-test starts the server)
@@ -96,20 +96,23 @@ npm run test:visual:update      # re-record after an intended UI change
 writes each step's full output to `reports/verify/<step>.log` and ends with a table:
 
 ```
-| step       | result | time  | details                                            |
-|------------|--------|-------|----------------------------------------------------|
-| typecheck  | PASS   | 1.9 s |                                                    |
-| unit       | PASS   | 0.1 s | 9 passed, 0 failed                                 |
-| contract   | PASS   | 0.2 s | 15 passed, 0 failed                                |
-| playwright | PASS   | 4.4 s | 21 passed                                          |
-| visual     | PASS   | 3.6 s | 10 passed                                          |
-| cypress    | SKIP   |       | Cypress binary not installed (npx cypress install) |
-| secrets    | PASS   | 1.3 s | no leaks found                                     |
+| step       | result | time  | details                                                     |
+|------------|--------|-------|-------------------------------------------------------------|
+| typecheck  | PASS   | 2.7 s |                                                             |
+| unit       | PASS   | 0.2 s | 9 passed, 0 failed                                          |
+| contract   | PASS   | 0.2 s | 15 passed, 0 failed                                         |
+| playwright | PASS   | 8.2 s | 42 passed; Chromium only, --all-browsers for Firefox/WebKit |
+| visual     | PASS   | 3.7 s | 10 passed                                                   |
+| cypress    | PASS   | 29 s  | 20 passed                                                   |
+| secrets    | SKIP   |       | gitleaks not on PATH                                        |
 ```
 
 A missing tool (Cypress binary, `gitleaks`) is a **SKIP** with the reason, not a silent pass.
 Pick steps with `npm run verify -- unit contract`, leave some out with `--skip=cypress`, and
-`--chromium-only` keeps the functional Playwright run fast. Exit code is non-zero if any step fails.
+`--all-browsers` adds Firefox and WebKit to the functional Playwright run (locally it uses Chromium
+desktop + mobile, so only `npx playwright install chromium` is needed; CI always runs all browsers).
+Cypress runs when its binary is installed (`npm ci` downloads it); otherwise it is skipped.
+Exit code is non-zero if any step fails.
 
 ### Visual regression
 
