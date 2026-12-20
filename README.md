@@ -13,6 +13,27 @@ A simple app to view and monitor Nord Pool electricity prices. Use it to spot ch
 
 <img src="img/optimized/1h_main_screen.jpg" width="50%" alt="Main screen" />
 
+## ⚡ Smart EV charging (showcase)
+
+The same price data can drive EV charging: a small home server pauses the car while the 15-minute price is above your threshold and resumes it when it is cheap. Demo with real LV prices (18–19 Dec 2026) and a real overnight session.
+
+<table border="0" style="width:100%; border-collapse:collapse; border:0;">
+	<tr>
+		<td style="width:33%; text-align:center; padding:6px; vertical-align:top;">
+			<img src="img/optimized/ev_01_prices_chart.jpg" style="width:100%; height:auto; border-radius:8px;" alt="Prices and chart" />
+			<div style="margin-top:6px; font-weight:600;">Prices &amp; chart</div>
+		</td>
+		<td style="width:33%; text-align:center; padding:6px; vertical-align:top;">
+			<img src="img/optimized/ev_02_smart_charging_setup.jpg" style="width:100%; height:auto; border-radius:8px;" alt="Smart Charging setup" />
+			<div style="margin-top:6px; font-weight:600;">Smart Charging: threshold 0.11 €/kWh</div>
+		</td>
+		<td style="width:33%; text-align:center; padding:6px; vertical-align:top;">
+			<img src="img/optimized/ev_03_smart_charging_result.jpg" style="width:100%; height:auto; border-radius:8px;" alt="Smart Charging result" />
+			<div style="margin-top:6px; font-weight:600;">Result: 28.4 kWh for 3.07 €, saved 0.20 €</div>
+		</td>
+	</tr>
+</table>
+
 ## Quick overview
 
 - Clean two-column price list (Today & Tomorrow) with easy-to-scan hour rows.
