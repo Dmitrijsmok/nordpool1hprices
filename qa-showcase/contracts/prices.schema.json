@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "prices.schema.json",
+  "title": "GET /api/prices?date=YYYY-MM-DD (200)",
+  "description": "Day-ahead hourly prices for one local day. 23 slots on the spring DST day, 25 in autumn.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["date", "currency", "unit", "prices"],
+  "properties": {
+    "date": { "type": "string", "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$" },
+    "currency": { "const": "EUR" },
+    "unit": { "const": "MWh" },
+    "prices": {
+      "type": "array",
+      "minItems": 23,
+      "maxItems": 25,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start", "end", "price"],
+        "properties": {
+          "start": { "$ref": "#/$defs/clock" },
+          "end": { "$ref": "#/$defs/clock" },
+          "price": { "type": "number", "minimum": -500, "maximum": 4000 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "clock": { "type": "string", "pattern": "^([01]\\d|2[0-3]):00$" }
+  }
+}

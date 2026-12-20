@@ -8,18 +8,23 @@
   "scripts": {
     "start": "node server/server.mjs",
     "test:unit": "node --test \"tests/unit/**/*.test.mjs\"",
+    "test:contract": "node --test \"tests/contract/**/*.test.mjs\"",
     "test:pw": "playwright test",
     "test:pw:ui": "playwright test --ui",
+    "test:visual": "playwright test -c playwright.visual.config.ts",
+    "test:visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots=all",
     "test:cy": "start-server-and-test start http://127.0.0.1:4173 cy:run",
     "cy:run": "cypress run",
     "cy:open": "cypress open",
     "typecheck": "tsc -p tsconfig.json && tsc -p cypress/tsconfig.json",
-    "test": "npm run test:unit && npm run test:pw && npm run test:cy"
+    "test": "npm run test:unit && npm run test:contract && npm run test:pw && npm run test:cy",
+    "verify": "node scripts/verify.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.63.0",
     "@types/node": "22.20.8",
+    "ajv": "8.20.0",
     "axe-core": "4.14.1",
     "cypress": "16.5.1",
     "start-server-and-test": "3.0.13",
