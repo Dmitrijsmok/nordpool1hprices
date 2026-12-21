@@ -1,5 +1,5 @@
 
-# Nord Pool — Hourly Prices (Latvia, Estonia, Lithuania)
+# Nord Pool — Hourly Prices (Latvia)
 
 A simple app to view and monitor Nord Pool electricity prices. Use it to spot cheap hours, set price alerts, and glance at price trends for today and tomorrow.
 
@@ -33,6 +33,16 @@ The same price data can drive EV charging: a small home server pauses the car wh
 		</td>
 	</tr>
 </table>
+
+## Where the prices come from
+
+Nord Pool day-ahead prices for the Latvian (LV) area, in 15-minute slots, as EUR/kWh without VAT (the app adds 21% VAT when the VAT toggle is on).
+
+1. [nordpool.didnt.work](https://nordpool.didnt.work) CSV files (15 min and 1 h).
+2. If that source fails, the [Elering](https://dashboard.elering.ee) public API (the Estonian grid operator republishes the same Nord Pool prices).
+3. The home server uses the [ENTSO-E Transparency Platform](https://transparency.entsoe.eu) API first, then the two above.
+
+All three give identical prices (checked slot by slot in December 2026). The About screen shows the sources. Nord Pool's own website data is not used, because its terms forbid automated use.
 
 ## Quick overview
 
